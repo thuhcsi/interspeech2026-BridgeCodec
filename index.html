@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech Demo</title>
+    <link rel="stylesheet" href="css/table.css">
+    <style>
+        body {
+            font-family: "Roboto", "HelveticaNeue", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+            background-color: #FCFCFC;
+            color: #212529;
+        }
+        .header {
+            text-align: center;
+            padding: 40px;
+        }
+        .paper-title {
+            font-size: 2.6rem;
+            color: #263c4c;
+            font-weight: bold;
+        }
+        .authors {
+            color: #495057;
+            font-size: 1.2em;
+            font-style: italic;
+        }
+        .institution {
+            color: #6c757d;
+            font-style: italic;
+        }
+        .abstract {
+            margin: 30px 0;
+            padding: 30px;
+            border: 1px solid #E1E1E1;
+            border-radius: 0.25rem;
+            background-color: #fff;
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+            transition: all 0.3s ease;
+        }
+        .abstract:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 0.25rem;
+            margin-bottom: 40px;
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+        }
+        .section-title {
+            color: #263c4c;
+            padding-bottom: 15px;
+            margin: 40px auto 30px;
+            font-size: 2.1rem;
+            text-align: center;
+            max-width: 80%;
+        }
+        .demo-section {
+            margin-bottom: 50px;
+        }
+        .audio-item {
+            margin: 25px 0;
+            padding: 25px;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            background-color: #fff;
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+            transition: transform .15s ease-in-out;
+        }
+        .audio-item:hover {
+            transform: translateY(-3px);
+        }
+        .audio-label {
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #263c4c;
+            font-size: 1.1em;
+        }
+        .audio-description {
+            margin: 15px 0;
+            color: #495057;
+            line-height: 1.6;
+        }
+        audio {
+            width: 100%;
+            margin: 15px 0;
+        }
+        .spectrogram {
+            margin-top: 10px;
+        }
+        .spectrogram img {
+            width: 100%;
+            max-width: 200px;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .citation {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 0.25rem;
+            margin: 25px 0;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 1px solid #dee2e6;
+        }
+        .supplementary {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #dee2e6;
+        }
+        .paper-link {
+            display: inline-block;
+            margin: 15px 0;
+            color: #0d6efd;
+            text-decoration: none;
+            transition: color .15s ease-in-out;
+        }
+        .paper-link:hover {
+            color: #0a58ca;
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="abstract">
+        <div class="header">
+            <h1 class="paper-title">BridgeCodec: Mamba Enhanced Neural Audio Codec with Schrödinger Bridge at Low Bitrate</h1>
+        </div>
+        <p><b>Abstract:</b> Neural audio codecs (NACs) achieve remarkable performance but operate as closed ecosystems requiring strictly co-trained encoder-decoder pairs. This rigid coupling creates a severe interoperability gap in real-world heterogeneous networks, preventing direct communication between devices with codecs deployed independently. To resolve this, we propose BridgeCodec, a versatile framework that fundamentally decouples codec pairs by directly translating highly compressed latent representations between any mismatched, frozen endpoints. We formulate this cross-codec translation as a Schrödinger Bridge optimal transport problem, robustly mapping disparate empirical distributions without predefined noise priors. Additionally, we introduce a Mamba-enhanced U-Net architecture tailored to efficiently capture long-range speech temporal dependencies. To demonstrate its robustness in extreme deployment scenarios, we evaluate BridgeCodec on a highly challenging testbed: mapping a lightweight 1 kbps/8 kHz encoder directly to a 48 kHz decoder. Experimental results show that BridgeCodec achieves superior wideband reconstruction from heavily bottlenecked priors, maintaining high perceptual quality even with a single function evaluation. </p>
+        <div class="figure-container" style="text-align: center; margin: 20px 0;">
+            <img src="fig/model.jpg" alt="SSD Framework" style="max-width: 80%; height: auto;">
+            <p class="figure-caption" style="margin-top: 10px; color: #666; font-style: italic;">Fig. 1</p>
+        </div>
+    </div>
+
+    <div class="demo-section table-container">
+        <h2 class="section-title">Speech Samples</h2>
+        
+        <!-- English Speech Samples -->
+        <h3 class="section-subtitle" style="text-align: center; margin: 30px 0 20px; color: #263c4c;">English Speech Samples</h3>
+        <div class="table-responsive">
+            <table class="demo-table table">
+            <thead>
+                <tr>
+                    <th>Ground Truth (8kHz)</th>
+                    <th>Ground Truth (48kHz)</th>
+                    <th>Source Codec (8kHz)</th>
+                    <th>Target Codec (48kHz)</th>
+                    <th>BridgeCodec<sub>UNet</sub> (48kHz)</th>
+                    <th>BridgeCodec (48kHz)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <!-- Ground Truth (8kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_gt/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_gt/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <!-- Ground Truth (48kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_gt/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/A_48k_gt/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <!-- Source Codec (8kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_codec_reconstruction/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_codec_reconstruction/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <!-- Target Codec (48kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_codec_reconstruction/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_codec_reconstruction/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <!-- BridgeCodec_UNet (48kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/unet_48k_all_dataV2/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/unet_48k_all_dataV2/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <!-- BridgeCodec (48kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/mamba_48k_all_data/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/mamba_48k_all_data/read_speech/book_00077_chp_0008_reader_08078_10_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <!-- Ground Truth (8kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_gt/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_gt/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <!-- Ground Truth (48kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_gt/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_gt/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <!-- Source Codec (8kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_codec_reconstruction/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_codec_reconstruction/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <!-- Target Codec (48kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_codec_reconstruction/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_codec_reconstruction/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <!-- BridgeCodec_UNet (48kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/unet_48k_all_dataV2/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/unet_48k_all_dataV2/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <!-- BridgeCodec (48kHz) -->
+                    <td>
+                        <audio controls>
+                            <source src="speech/mamba_48k_all_data/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/mamba_48k_all_data/read_speech/book_00026_chp_0039_reader_04408_17_seg_2.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_gt/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_gt/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_gt/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_gt/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_codec_reconstruction/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_codec_reconstruction/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_codec_reconstruction/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_codec_reconstruction/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/unet_48k_all_dataV2/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/unet_48k_all_dataV2/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/mamba_48k_all_data/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/mamba_48k_all_data/read_speech/book_00082_chp_0009_reader_02124_17_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_gt/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_gt/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_gt/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_gt/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_codec_reconstruction/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_codec_reconstruction/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_codec_reconstruction/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_codec_reconstruction/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/unet_48k_all_dataV2/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/unet_48k_all_dataV2/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/mamba_48k_all_data/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/mamba_48k_all_data/read_speech/book_00171_chp_0010_reader_05715_6_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_gt/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_gt/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_gt/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_gt/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_codec_reconstruction/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_codec_reconstruction/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_codec_reconstruction/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_codec_reconstruction/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/unet_48k_all_dataV2/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/unet_48k_all_dataV2/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/mamba_48k_all_data/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/mamba_48k_all_data/read_speech/book_00194_chp_0057_reader_09510_0_seg_1.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            </table>
+        </div>
+        
+        <!-- German Speech Samples -->
+        <h3 class="section-subtitle" style="text-align: center; margin: 30px 0 20px; color: #263c4c;">German Speech Samples</h3>
+        <div class="table-responsive">
+            <table class="demo-table table">
+            <thead>
+                <tr>
+                    <th>Ground Truth (8kHz)</th>
+                    <th>Ground Truth (48kHz)</th>
+                    <th>Source Codec (8kHz)</th>
+                    <th>Target Codec (48kHz)</th>
+                    <th>BridgeCodec<sub>UNet</sub> (48kHz)</th>
+                    <th>BridgeCodec (48kHz)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_gt/german_speech/German_Wikipedia_audio_48kHz_seg_140.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_gt/german_speech/German_Wikipedia_audio_48kHz_seg_140.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_gt/german_speech/German_Wikipedia_audio_48kHz_seg_140.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_gt/german_speech/German_Wikipedia_audio_48kHz_seg_140.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_codec_reconstruction/german_speech/German_Wikipedia_audio_48kHz_seg_140.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_codec_reconstruction/german_speech/German_Wikipedia_audio_48kHz_seg_140.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_codec_reconstruction/german_speech/German_Wikipedia_audio_48kHz_seg_140.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_codec_reconstruction/german_speech/German_Wikipedia_audio_48kHz_seg_140.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/unet_48k_all_dataV2/german_speech/German_Wikipedia_audio_48kHz_seg_140.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/unet_48k_all_dataV2/german_speech/German_Wikipedia_audio_48kHz_seg_140.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/mamba_48k_all_data/german_speech/German_Wikipedia_audio_48kHz_seg_140.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/mamba_48k_all_data/german_speech/German_Wikipedia_audio_48kHz_seg_140.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_gt/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_gt/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_gt/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_gt/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_codec_reconstruction/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_codec_reconstruction/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_codec_reconstruction/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_codec_reconstruction/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/unet_48k_all_dataV2/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/unet_48k_all_dataV2/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/mamba_48k_all_data/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/mamba_48k_all_data/german_speech/German_Wikipedia_42_(Antwort)_audio_48kHz_seg_27.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            </table>
+        </div>
+        
+        <!-- Spanish Speech Samples -->
+        <h3 class="section-subtitle" style="text-align: center; margin: 30px 0 20px; color: #263c4c;">Spanish Speech Samples</h3>
+        <div class="table-responsive">
+            <table class="demo-table table">
+            <thead>
+                <tr>
+                    <th>Ground Truth (8kHz)</th>
+                    <th>Ground Truth (48kHz)</th>
+                    <th>Source Codec (8kHz)</th>
+                    <th>Target Codec (48kHz)</th>
+                    <th>BridgeCodec<sub>UNet</sub> (48kHz)</th>
+                    <th>BridgeCodec (48kHz)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_gt/spanish_speech/SLR39_102_57_48kHz.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_gt/spanish_speech/SLR39_102_57_48kHz.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_gt/spanish_speech/SLR39_102_57_48kHz.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_gt/spanish_speech/SLR39_102_57_48kHz.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_codec_reconstruction/spanish_speech/SLR39_102_57_48kHz.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_codec_reconstruction/spanish_speech/SLR39_102_57_48kHz.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_codec_reconstruction/spanish_speech/SLR39_102_57_48kHz.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_codec_reconstruction/spanish_speech/SLR39_102_57_48kHz.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/unet_48k_all_dataV2/spanish_speech/SLR39_102_57_48kHz.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/unet_48k_all_dataV2/spanish_speech/SLR39_102_57_48kHz.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/mamba_48k_all_data/spanish_speech/SLR39_102_57_48kHz.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/mamba_48k_all_data/spanish_speech/SLR39_102_57_48kHz.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_gt/spanish_speech/angelina_00_delgado_f000028.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_gt/spanish_speech/angelina_00_delgado_f000028.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_gt/spanish_speech/angelina_00_delgado_f000028.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_gt/spanish_speech/angelina_00_delgado_f000028.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_8k_codec_reconstruction/spanish_speech/angelina_00_delgado_f000028.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_8k_codec_reconstruction/spanish_speech/angelina_00_delgado_f000028.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/A_48k_codec_reconstruction/spanish_speech/angelina_00_delgado_f000028.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/A_48k_codec_reconstruction/spanish_speech/angelina_00_delgado_f000028.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/unet_48k_all_dataV2/spanish_speech/angelina_00_delgado_f000028.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/unet_48k_all_dataV2/spanish_speech/angelina_00_delgado_f000028.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                    <td>
+                        <audio controls>
+                            <source src="speech/mamba_48k_all_data/spanish_speech/angelina_00_delgado_f000028.wav" type="audio/wav">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="spectrogram">
+                            <img src="spectrograms/mamba_48k_all_data/spanish_speech/angelina_00_delgado_f000028.png" alt="Spectrogram">
+                        </div>
+                    </td>
+                </tr>
+              </tbody>
+             </table>
+         </div>
+         
+         <!-- French Speech Samples -->
+         <h3 class="section-subtitle" style="text-align: center; margin: 30px 0 20px; color: #263c4c;">French Speech Samples</h3>
+         <div class="table-responsive">
+             <table class="demo-table table">
+             <thead>
+                <tr>
+                    <th>Ground Truth (8kHz)</th>
+                    <th>Ground Truth (48kHz)</th>
+                    <th>Source Codec (8kHz)</th>
+                    <th>Target Codec (48kHz)</th>
+                    <th>BridgeCodec<sub>UNet</sub> (48kHz)</th>
+                    <th>BridgeCodec (48kHz)</th>
+                </tr>
+            </thead>
+             <tbody>
+                 <tr>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_gt/french_speech/la_vampire_01_f000005_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_8k_gt/french_speech/la_vampire_01_f000005_seg_0.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_gt/french_speech/la_vampire_01_f000005_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_48k_gt/french_speech/la_vampire_01_f000005_seg_0.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_codec_reconstruction/french_speech/la_vampire_01_f000005_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_8k_codec_reconstruction/french_speech/la_vampire_01_f000005_seg_0.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_codec_reconstruction/french_speech/la_vampire_01_f000005_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_48k_codec_reconstruction/french_speech/la_vampire_01_f000005_seg_0.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/unet_48k_all_dataV2/french_speech/la_vampire_01_f000005_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/unet_48k_all_dataV2/french_speech/la_vampire_01_f000005_seg_0.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/mamba_48k_all_data/french_speech/la_vampire_01_f000005_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/mamba_48k_all_data/french_speech/la_vampire_01_f000005_seg_0.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                 </tr>
+                 <tr>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_gt/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_8k_gt/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_gt/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_48k_gt/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_codec_reconstruction/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_8k_codec_reconstruction/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_codec_reconstruction/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_48k_codec_reconstruction/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/unet_48k_all_dataV2/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/unet_48k_all_dataV2/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/mamba_48k_all_data/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/mamba_48k_all_data/french_speech/le_dernier_des_mohicans_chapitre_03_f000009.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                 </tr>
+             </tbody>
+             </table>
+         </div>
+         
+         <!-- Italian Speech Samples -->
+         <h3 class="section-subtitle" style="text-align: center; margin: 30px 0 20px; color: #263c4c;">Italian Speech Samples</h3>
+         <div class="table-responsive">
+             <table class="demo-table table">
+             <thead>
+                <tr>
+                    <th>Ground Truth (8kHz)</th>
+                    <th>Ground Truth (48kHz)</th>
+                    <th>Source Codec (8kHz)</th>
+                    <th>Target Codec (48kHz)</th>
+                    <th>BridgeCodec<sub>UNet</sub> (48kHz)</th>
+                    <th>BridgeCodec (48kHz)</th>
+                </tr>
+            </thead>
+             <tbody>
+                 <tr>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_gt/italian_speech/imalavoglia_01_verga_f000039.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_8k_gt/italian_speech/imalavoglia_01_verga_f000039.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_gt/italian_speech/imalavoglia_01_verga_f000039.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_48k_gt/italian_speech/imalavoglia_01_verga_f000039.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_codec_reconstruction/italian_speech/imalavoglia_01_verga_f000039.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_8k_codec_reconstruction/italian_speech/imalavoglia_01_verga_f000039.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_codec_reconstruction/italian_speech/imalavoglia_01_verga_f000039.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_48k_codec_reconstruction/italian_speech/imalavoglia_01_verga_f000039.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/unet_48k_all_dataV2/italian_speech/imalavoglia_01_verga_f000039.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/unet_48k_all_dataV2/italian_speech/imalavoglia_01_verga_f000039.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/mamba_48k_all_data/italian_speech/imalavoglia_01_verga_f000039.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/mamba_48k_all_data/italian_speech/imalavoglia_01_verga_f000039.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                 </tr>
+                 <tr>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_gt/italian_speech/galatea_01_barrili_f000059.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_8k_gt/italian_speech/galatea_01_barrili_f000059.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_gt/italian_speech/galatea_01_barrili_f000059.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_48k_gt/italian_speech/galatea_01_barrili_f000059.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_codec_reconstruction/italian_speech/galatea_01_barrili_f000059.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_8k_codec_reconstruction/italian_speech/galatea_01_barrili_f000059.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_codec_reconstruction/italian_speech/galatea_01_barrili_f000059.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/A_48k_codec_reconstruction/italian_speech/galatea_01_barrili_f000059.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/unet_48k_all_dataV2/italian_speech/galatea_01_barrili_f000059.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/unet_48k_all_dataV2/italian_speech/galatea_01_barrili_f000059.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/mamba_48k_all_data/italian_speech/galatea_01_barrili_f000059.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                             <img src="spectrograms/mamba_48k_all_data/italian_speech/galatea_01_barrili_f000059.png" alt="Spectrogram">
+                         </div>
+                     </td>
+                 </tr>
+             </tbody>
+             </table>
+         </div>
+         
+         <!-- Russian Speech Samples -->
+         <h3 class="section-subtitle" style="text-align: center; margin: 30px 0 20px; color: #263c4c;">Russian Speech Samples</h3>
+         <div class="table-responsive">
+             <table class="demo-table table">
+             <thead>
+                <tr>
+                    <th>Ground Truth (8kHz)</th>
+                    <th>Ground Truth (48kHz)</th>
+                    <th>Source Codec (8kHz)</th>
+                    <th>Target Codec (48kHz)</th>
+                    <th>BridgeCodec<sub>UNet</sub> (48kHz)</th>
+                    <th>BridgeCodec (48kHz)</th>
+                </tr>
+            </thead>
+             <tbody>
+                 <tr>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_gt/russian_speech/chetvero_nischih_s000002_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/A_8k_gt/russian_speech/chetvero_nischih_s000002_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_gt/russian_speech/chetvero_nischih_s000002_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/A_48k_gt/russian_speech/chetvero_nischih_s000002_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_codec_reconstruction/russian_speech/chetvero_nischih_s000002_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/A_8k_codec_reconstruction/russian_speech/chetvero_nischih_s000002_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_codec_reconstruction/russian_speech/chetvero_nischih_s000002_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/A_48k_codec_reconstruction/russian_speech/chetvero_nischih_s000002_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/unet_48k_all_dataV2/russian_speech/chetvero_nischih_s000002_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/unet_48k_all_dataV2/russian_speech/chetvero_nischih_s000002_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/mamba_48k_all_data/russian_speech/chetvero_nischih_s000002_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/mamba_48k_all_data/russian_speech/chetvero_nischih_s000002_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                 </tr>
+                 <tr>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_gt/russian_speech/chetvero_nischih_s000143_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/A_8k_gt/russian_speech/chetvero_nischih_s000143_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_gt/russian_speech/chetvero_nischih_s000143_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/A_48k_gt/russian_speech/chetvero_nischih_s000143_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_8k_codec_reconstruction/russian_speech/chetvero_nischih_s000143_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/A_8k_codec_reconstruction/russian_speech/chetvero_nischih_s000143_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/A_48k_codec_reconstruction/russian_speech/chetvero_nischih_s000143_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/A_48k_codec_reconstruction/russian_speech/chetvero_nischih_s000143_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/unet_48k_all_dataV2/russian_speech/chetvero_nischih_s000143_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/unet_48k_all_dataV2/russian_speech/chetvero_nischih_s000143_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                     <td>
+                         <audio controls>
+                             <source src="speech/mamba_48k_all_data/russian_speech/chetvero_nischih_s000143_seg_0.wav" type="audio/wav">
+                             Your browser does not support audio playback.
+                         </audio>
+                         <div class="spectrogram">
+                            <img src="spectrograms/mamba_48k_all_data/russian_speech/chetvero_nischih_s000143_seg_0.png" alt="Spectrogram">
+                        </div>
+                     </td>
+                 </tr>
+             </tbody>
+             </table>
+
+</body>
+</html>
